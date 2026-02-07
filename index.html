@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gemeinsam Klasse sein!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;      /* horizontal center */
+      justify-content: flex-start; /* stick to top */
+      padding-top: 3rem;
+      background: radial-gradient(circle at top, #222 0, #050509 55%, #000 100%);
+      color: #f5f5f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      overflow-y: auto;
+    }
+
+    .glitch-wrapper {
+      position: relative;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .text-container {
+      position: relative;
+      align-self: flex-start;
+      margin-top: 2rem;
+      margin-left: 2.5rem;
+      padding: 1.1rem 1.6rem;
+      max-width: min(480px, 90vw);
+      border-radius: 0.9rem;
+      background: rgba(0, 0, 0, 0.6);
+      box-shadow:
+        0 0 30px rgba(0, 255, 255, 0.18),
+        0 0 80px rgba(255, 0, 255, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      color: #e9ecff;
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .text-container p {
+      margin: 0;
+    }
+
+    .text-container::before,
+    .text-container::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background:
+        linear-gradient(
+          120deg,
+          rgba(0, 255, 255, 0.7),
+          rgba(255, 0, 255, 0.7),
+          rgba(0, 255, 128, 0.7)
+        );
+      opacity: 0.22;
+      filter: blur(10px);
+      z-index: -1;
+      animation: border-glow 4s ease-in-out infinite alternate;
+      mix-blend-mode: screen;
+    }
+
+    .text-container::after {
+      opacity: 0.4;
+      filter: blur(18px);
+      animation-duration: 6s;
+    }
+
+    .article-container {
+      position: relative;
+      margin: 3rem auto;
+      padding: 2rem 2.5rem;
+      max-width: min(800px, 90vw);
+      border-radius: 1rem;
+      background: rgba(0, 0, 0, 0.65);
+      box-shadow:
+        0 0 35px rgba(0, 255, 255, 0.2),
+        0 0 90px rgba(255, 0, 255, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      color: #e9ecff;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .article-container h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1.2rem;
+      color: #f8f9ff;
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    }
+
+    .article-container p {
+      margin-bottom: 1.2rem;
+    }
+
+    .article-container p:last-child {
+      margin-bottom: 0;
+    }
+
+    .article-container::before,
+    .article-container::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background:
+        linear-gradient(
+          120deg,
+          rgba(0, 255, 255, 0.7),
+          rgba(255, 0, 255, 0.7),
+          rgba(0, 255, 128, 0.7)
+        );
+      opacity: 0.25;
+      filter: blur(10px);
+      z-index: -1;
+      animation: border-glow 4s ease-in-out infinite alternate;
+      mix-blend-mode: screen;
+    }
+
+    .article-container::after {
+      opacity: 0.42;
+      filter: blur(20px);
+      animation-duration: 6s;
+    }
+
+    .glitch {
+      position: relative;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      color: #f8f9ff;
+      text-shadow:
+        0 0 12px rgba(0, 0, 0, 0.85),
+        0 0 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+      color: #fff;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .glitch::before {
+      left: 1px;
+      text-shadow: -2px 0 #00ffff;
+      clip-path: inset(0 0 55% 0);
+      animation: glitch-top 2.2s infinite linear alternate-reverse;
+    }
+
+    .glitch::after {
+      left: -1px;
+      text-shadow: 2px 0 #ff00ff;
+      clip-path: inset(45% 0 0 0);
+      animation: glitch-bottom 1.8s infinite linear alternate-reverse;
+    }
+
+    .scanline {
+      position: fixed;
+      top: -20%;
+      left: 0;
+      right: 0;
+      height: 18%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.04) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      mix-blend-mode: soft-light;
+      animation: scan 5s linear infinite;
+      pointer-events: none;
+    }
+
+    .noise {
+      pointer-events: none;
+      position: fixed;
+      inset: -40px;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='noStitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.2' /%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+      opacity: 0.3;
+      animation: noise-move 0.8s steps(3) infinite;
+    }
+
+    @keyframes glitch-top {
+      0% {
+        clip-path: inset(0 0 55% 0);
+        transform: translate(0, 0);
+      }
+      20% {
+        clip-path: inset(0 0 40% 0);
+        transform: translate(-1px, -1px);
+      }
+      40% {
+        clip-path: inset(0 0 60% 0);
+        transform: translate(1px, 1px);
+      }
+      60% {
+        clip-path: inset(0 0 45% 0);
+        transform: translate(-3px, 0);
+      }
+      80% {
+        clip-path: inset(0 0 50% 0);
+        transform: translate(2px, -1px);
+      }
+      100% {
+        clip-path: inset(0 0 55% 0);
+        transform: translate(0, 0);
+      }
+    }
+
+    @keyframes glitch-bottom {
+      0% {
+        clip-path: inset(45% 0 0 0);
+        transform: translate(0, 0);
+      }
+      20% {
+        clip-path: inset(40% 0 0 0);
+        transform: translate(1px, 1px);
+      }
+      40% {
+        clip-path: inset(60% 0 0 0);
+        transform: translate(-1px, -1px);
+      }
+      60% {
+        clip-path: inset(50% 0 0 0);
+        transform: translate(3px, 0);
+      }
+      80% {
+        clip-path: inset(55% 0 0 0);
+        transform: translate(-2px, 1px);
+      }
+      100% {
+        clip-path: inset(45% 0 0 0);
+        transform: translate(0, 0);
+      }
+    }
+
+    @keyframes scan {
+      0% {
+        transform: translateY(-100%);
+      }
+      100% {
+        transform: translateY(220%);
+      }
+    }
+
+    @keyframes noise-move {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-10px, 10px, 0);
+      }
+    }
+
+    @keyframes border-glow {
+      0% {
+        opacity: 0.18;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0.45;
+        transform: scale(1.02);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="scanline"></div>
+
+  <div class="glitch-wrapper">
+    <h1 align="center" class="glitch" data-text="ist die 5c da?">ist die 5c da?</h1>
+  </div>
+ 
+
+  <article class="article-container">
+    <h2>leute ich muss euch mitteillen das es in anderen schulen konflikte gab und hiermit erkläre ich:</h2>
+    <p>
+      <em>"Gemeisam Klasse sein!</em> hatten wir alle als projekt in der Projekt-woche gemacht.
+    </p>
+    <p>
+        In unserer Klasse 5c sind wir alle verschieden. Genau das macht uns stark. Wenn wir zusammenhalten, können wir viel erreichen.
+    </p>
+    <p>
+        Gemeinsam Klasse sein heißt, einander zu helfen. Niemand wird ausgelacht oder ausgeschlossen. Wir passen aufeinander auf.
+    </p>
+    <p>
+        In der 5c hören wir uns zu und respektieren uns. Jeder darf seine Meinung sagen. So fühlen sich alle wohl.In der 5c hören 
+        wir uns zu und respektieren uns. Jeder darf seine Meinung sagen. So fühlen sich alle wohl.
+    </p>
+    <p>
+        Wenn wir Streit haben, reden wir darüber. Wir suchen gemeinsam eine Lösung. Denn als Team sind wir besser.
+    </p>
+    <p style="margin-top: 1.5rem; font-style: italic; opacity: 0.8;">
+      Wir alle hoffen das wir alle in der 5c zusammen bleiben und uns gegenseitig helfen.
+    </p>
+  </article>
+</body>
+</html>
+
+
